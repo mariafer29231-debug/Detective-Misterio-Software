@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Detectives del Software</title>
+
+<style>
+
+/* =========================================================
+   CONFIGURACIÓN GENERAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #05070b;
+    color: #f5f1e8;
+    overflow-x: hidden;
+}
+
+button {
+    font-family: inherit;
+}
+
+/* =========================================================
+   PANTALLAS
+========================================================= */
+
+.screen {
+    display: none;
+    min-height: 100vh;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* =========================================================
+   ESCENA 1 - CAMINO OSCURO
+========================================================= */
+
+#introScene {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 30%,
+            rgba(80, 91, 105, .18),
+            transparent 35%
+        ),
+        linear-gradient(
+            #030508,
+            #090d14 60%,
+            #020305
+        );
+}
+
+/* Luna */
+
+.moon {
+    position: absolute;
+
+    width: 90px;
+    height: 90px;
+
+    border-radius: 50%;
+
+    background: #ddd7bd;
+
+    top: 9%;
+    right: 12%;
+
+    box-shadow:
+        0 0 30px rgba(220,215,190,.25);
+
+    opacity: .65;
+}
+
+/* Niebla */
+
+.fog {
+    position: absolute;
+
+    width: 150%;
+    height: 160px;
+
+    left: -20%;
+    bottom: 28%;
+
+    background:
+        radial-gradient(
+            ellipse,
+            rgba(170,180,190,.07),
+            transparent 65%
+        );
+
+    filter: blur(15px);
+
+    animation: fogMove 8s infinite alternate ease-in-out;
+}
+
+@keyframes fogMove {
+
+    from {
+        transform: translateX(-5%);
+    }
+
+    to {
+        transform: translateX(8%);
+    }
+}
+
+/* Camino */
+
+.road {
+
+    position: absolute;
+
+    width: 42%;
+    height: 100%;
+
+    left: 29%;
+
+    bottom: 0;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #15191e 20%,
+            #20252a 50%,
+            #15191e 80%,
+            transparent
+        );
+
+    clip-path:
+        polygon(
+            42% 0,
+            58% 0,
+            100% 100%,
+            0 100%
+        );
+}
+
+/* Línea del camino */
+
+.road::after {
+
+    content: "";
+
+    position: absolute;
+
+    width: 6px;
+
+    height: 100%;
+
+    left: 50%;
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            #a08b5a 0px,
+            #a08b5a 35px,
+            transparent 35px,
+            transparent 70px
+        );
+
+    opacity: .25;
+}
+
+/* Faroles */
+
+.lamp {
+
+    position: absolute;
+
+    width: 8px;
+    height: 180px;
+
+    background: #161b20;
+
+    bottom: 20%;
+}
+
+.lamp::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 45px;
+    height: 45px;
+
+    border-radius: 50%;
+
+    background: #d7b766;
+
+    top: -20px;
+    left: -18px;
+
+    box-shadow:
+        0 0 35px #b99745,
+        0 0 70px rgba(210,170,70,.25);
+}
+
+.lamp.left {
+    left: 13%;
+}
+
+.lamp.right {
+    right: 13%;
+}
+
+/* =========================================================
+   PERSONAJE
+========================================================= */
+
+.detective {
+
+    position: absolute;
+
+    width: 55px;
+    height: 95px;
+
+    left: 50%;
+
+    bottom: 18%;
+
+    transform: translateX(-50%);
+
+    z-index: 10;
+
+    transition:
+        left 4s linear,
+        bottom 4s linear;
+}
+
+/* Cabeza */
+
+.head {
+
+    position: absolute;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 50%;
+
+    background: #c99570;
+
+    top: 0;
+    left: 13px;
+
+    z-index: 3;
+}
+
+/* Sombrero */
+
+.hat {
+
+    position: absolute;
+
+    width: 45px;
+    height: 13px;
+
+    background: #111217;
+
+    border-radius: 50%;
+
+    top: -5px;
+    left: 5px;
+
+    z-index: 5;
+}
+
+.hat::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 28px;
+    height: 20px;
+
+    background: #15171c;
+
+    top: -10px;
+    left: 8px;
+
+    border-radius: 50% 50% 10% 10%;
+}
+
+/* Cuerpo */
+
+.body {
+
+    position: absolute;
+
+    width: 40px;
+    height: 45px;
+
+    background: #202630;
+
+    top: 28px;
+    left: 8px;
+
+    border-radius: 8px;
+}
+
+/* Gabardina */
+
+.body::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 7px;
+    height: 45px;
+
+    background: #3b4350;
+
+    left: 17px;
+}
+
+/* Piernas */
+
+.leg {
+
+    position: absolute;
+
+    width: 10px;
+    height: 28px;
+
+    background: #10141a;
+
+    top: 70px;
+
+    border-radius: 4px;
+}
+
+.leg.left {
+    left: 14px;
+}
+
+.leg.right {
+    left: 31px;
+}
+
+/* Animación */
+
+.walking .leg.left {
+
+    animation:
+        walkLeft .35s infinite alternate;
+}
+
+.walking .leg.right {
+
+    animation:
+        walkRight .35s infinite alternate;
+}
+
+@keyframes walkLeft {
+
+    from {
+        transform: rotate(20deg);
+    }
+
+    to {
+        transform: rotate(-20deg);
+    }
+}
+
+@keyframes walkRight {
+
+    from {
+        transform: rotate(-20deg);
+    }
+
+    to {
+        transform: rotate(20deg);
+    }
+}
+
+/* =========================================================
+   PUERTA
+========================================================= */
+
+.door {
+
+    position: absolute;
+
+    width: 110px;
+    height: 190px;
+
+    left: 50%;
+    top: 9%;
+
+    transform: translateX(-50%);
+
+    background:
+        linear-gradient(
+            90deg,
+            #090b0f,
+            #202630,
+            #080a0e
+        );
+
+    border:
+        5px solid #272d35;
+
+    box-shadow:
+        0 0 40px rgba(255,220,150,.05);
+}
+
+.door::after {
+
+    content: "🚪";
+
+    position: absolute;
+
+    font-size: 35px;
+
+    top: 65px;
+    left: 33px;
+
+    opacity: .5;
+}
+
+/* Luz de la puerta */
+
+.door-light {
+
+    position: absolute;
+
+    width: 250px;
+    height: 250px;
+
+    left: 50%;
+    top: 3%;
+
+    transform: translateX(-50%);
+
+    background:
+        radial-gradient(
+            ellipse,
+            rgba(220,190,110,.18),
+            transparent 65%
+        );
+
+    pointer-events: none;
+}
+
+/* =========================================================
+   TEXTO DE INTRODUCCIÓN
+========================================================= */
+
+.intro-text {
+
+    position: absolute;
+
+    top: 7%;
+    left: 7%;
+
+    max-width: 380px;
+
+    z-index: 20;
+}
+
+.intro-text h1 {
+
+    color: #dcb35c;
+
+    font-size: clamp(1.8rem, 4vw, 3rem);
+
+    text-shadow:
+        3px 3px 0 #000;
+}
+
+.intro-text p {
+
+    color: #9da8b8;
+
+    margin-top: 10px;
+
+    line-height: 1.5;
+}
+
+.start-investigation {
+
+    position: absolute;
+
+    bottom: 7%;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 30;
+
+    background:
+        linear-gradient(
+            135deg,
+            #b98732,
+            #e5c263
+        );
+
+    border: none;
+
+    padding: 15px 25px;
+
+    border-radius: 8px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 20px rgba(0,0,0,.5);
+
+    transition: .25s;
+}
+
+.start-investigation:hover {
+
+    transform:
+        translateX(-50%)
+        translateY(-3px);
+}
+
+/* =========================================================
+   ESCENA 2 - HABITACIÓN
+========================================================= */
+
+#roomScene {
+
+    position: relative;
+
+    min-height: 100vh;
+
+    background:
+        radial-gradient(
+            circle at 50% 40%,
+            rgba(100,110,120,.08),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #0b0e12,
+            #171b21
+        );
+
+    overflow: hidden;
+}
+
+/* Pared */
+
+.wall {
+
+    position: absolute;
+
+    inset: 0 0 35% 0;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #15191e 0,
+            #15191e 80px,
+            #11151a 80px,
+            #11151a 82px
+        );
+
+    border-bottom:
+        15px solid #29251f;
+}
+
+/* Piso */
+
+.floor {
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 36%;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #18130f 0,
+            #18130f 90px,
+            #211a14 90px,
+            #211a14 93px
+        ),
+        repeating-linear-gradient(
+            0deg,
+            transparent 0,
+            transparent 55px,
+            rgba(255,255,255,.02) 55px,
+            rgba(255,255,255,.02) 58px
+        );
+
+    transform:
+        perspective(300px)
+        rotateX(5deg);
+}
+
+/* =========================================================
+   HABITACIÓN - TABLERO
+========================================================= */
+
+.investigation-board {
+
+    position: absolute;
+
+    width: 38%;
+    height: 42%;
+
+    left: 7%;
+    top: 9%;
+
+    background:
+        #29231b;
+
+    border:
+        12px solid #4c3624;
+
+    box-shadow:
+        0 15px 30px rgba(0,0,0,.5);
+}
+
+.investigation-board::before {
+
+    content:
+        "SOFTWARE • LICENCIAS • EVIDENCIAS";
+
+    position: absolute;
+
+    top: 15px;
+    left: 15px;
+
+    color: #d6b15d;
+
+    font-size: .8rem;
+
+    letter-spacing: 2px;
+}
+
+.board-note {
+
+    position: absolute;
+
+    background: #ddd0a9;
+
+    color: #26231e;
+
+    width: 90px;
+
+    padding: 10px;
+
+    font-size: .7rem;
+
+    box-shadow:
+        3px 5px 8px #000;
+
+    transform: rotate(-5deg);
+}
+
+.note1 {
+    top: 65px;
+    left: 30px;
+}
+
+.note2 {
+    top: 120px;
+    right: 35px;
+    transform: rotate(5deg);
+}
+
+.note3 {
+    bottom: 25px;
+    left: 90px;
+    transform: rotate(2deg);
+}
+
+/* Líneas de investigación */
+
+.string {
+
+    position: absolute;
+
+    height: 2px;
+
+    background: #a83c34;
+
+    transform-origin: left center;
+
+    opacity: .6;
+}
+
+.string.one {
+
+    width: 150px;
+
+    left: 100px;
+    top: 110px;
+
+    transform: rotate(15deg);
+}
+
+.string.two {
+
+    width: 120px;
+
+    left: 190px;
+    top: 160px;
+
+    transform: rotate(-20deg);
+}
+
+/* =========================================================
+   ESCRITORIO
+========================================================= */
+
+.desk {
+
+    position: absolute;
+
+    width: 55%;
+    height: 100px;
+
+    right: 5%;
+    bottom: 25%;
+
+    background:
+        linear-gradient(
+            #543a26,
+            #302116
+        );
+
+    border-radius: 5px;
+
+    box-shadow:
+        0 15px 25px rgba(0,0,0,.6);
+}
+
+.desk::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 20px;
+    height: 130px;
+
+    left: 40px;
+    top: 90px;
+
+    background: #2d2016;
+
+    box-shadow:
+        300px 0 #2d2016;
+}
+
+/* =========================================================
+   CARPETA
+========================================================= */
+
+.folder {
+
+    position: absolute;
+
+    width: 180px;
+    height: 120px;
+
+    right: 25%;
+    bottom: 28%;
+
+    background:
+        linear-gradient(
+            #b88a3c,
+            #8f682e
+        );
+
+    border-radius: 5px;
+
+    transform:
+        rotate(-3deg);
+
+    cursor: pointer;
+
+    box-shadow:
+        0 12px 20px rgba(0,0,0,.6);
+
+    transition:
+        .3s;
+
+    z-index: 20;
+}
+
+.folder::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 70px;
+    height: 15px;
+
+    background: #b88a3c;
+
+    top: -12px;
+    left: 10px;
+
+    border-radius:
+        5px 5px 0 0;
+}
+
+.folder:hover {
+
+    transform:
+        rotate(0deg)
+        scale(1.05);
+
+    box-shadow:
+        0 0 30px rgba(218,175,80,.3);
+}
+
+.folder-label {
+
+    position: absolute;
+
+    background: #e4dcc7;
+
+    color: #302a21;
+
+    padding: 8px;
+
+    width: 130px;
+
+    left: 25px;
+    top: 35px;
+
+    text-align: center;
+
+    font-size: .8rem;
+
+    transform: rotate(2deg);
+}
+
+.folder-hint {
+
+    position: absolute;
+
+    right: 23%;
+
+    bottom: 20%;
+
+    color: #d7bd77;
+
+    font-size: .8rem;
+
+    animation:
+        pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+
+    0%,100% {
+        opacity: .5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* =========================================================
+   PERSONAJE EN HABITACIÓN
+========================================================= */
+
+.room-detective {
+
+    position: absolute;
+
+    width: 55px;
+    height: 95px;
+
+    left: 42%;
+    bottom: 28%;
+
+    z-index: 15;
+}
+
+/* =========================================================
+   EXPEDIENTE
+========================================================= */
+
+#caseScreen {
+
+    min-height: 100vh;
+
+    padding: 30px 18px;
+
+    background:
+        radial-gradient(
+            circle at 20% 20%,
+            rgba(194,147,63,.08),
+            transparent 25%
+        ),
+        repeating-linear-gradient(
+            0deg,
+            rgba(255,255,255,.012) 0,
+            rgba(255,255,255,.012) 1px,
+            transparent 1px,
+            transparent 5px
+        ),
+        #080d15;
+}
+
+.game-wrapper {
+
+    width: 100%;
+    max-width: 1100px;
+
+    margin: auto;
+}
+
+.game-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 15px;
+}
+
+.logo {
+
+    color: #e1b452;
+
+    font-weight: bold;
+
+    letter-spacing: 1px;
+}
+
+.stats {
+
+    display: flex;
+
+    gap: 10px;
+}
+
+.stat {
+
+    background: #151f2d;
+
+    border:
+        1px solid #40536c;
+
+    padding: 9px 14px;
+
+    border-radius: 7px;
+}
+
+.progress-container {
+
+    height: 9px;
+
+    background: #111925;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    margin-bottom: 25px;
+}
+
+.progress {
+
+    height: 100%;
+
+    width: 25%;
+
+    background: #d7a641;
+
+    transition: .5s;
+}
+
+/* =========================================================
+   CARTA DEL CASO
+========================================================= */
+
+.case-card {
+
+    background:
+        linear-gradient(
+            145deg,
+            #182538,
+            #0c141f
+        );
+
+    border:
+        2px solid #465a76;
+
+    border-radius: 15px;
+
+    padding: 35px;
+
+    position: relative;
+
+    box-shadow:
+        0 25px 60px rgba(0,0,0,.55);
+}
+
+.case-card::before {
+
+    content: "📌";
+
+    position: absolute;
+
+    right: 25px;
+    top: 18px;
+
+    font-size: 34px;
+}
+
+.case-card::after {
+
+    content:
+        "🔎 INVESTIGACIÓN ACTIVA";
+
+    position: absolute;
+
+    right: 25px;
+    bottom: 18px;
+
+    font-size: .65rem;
+
+    color: #687c96;
+
+    letter-spacing: 1px;
+}
+
+.case-number {
+
+    color: #dfad4c;
+
+    font-weight: bold;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 8px;
+}
+
+.case-card h2 {
+
+    font-size: 2.2rem;
+
+    margin-bottom: 12px;
+}
+
+.case-description {
+
+    color: #abb8ca;
+
+    line-height: 1.7;
+
+    margin-bottom: 25px;
+}
+
+/* =========================================================
+   PISTAS
+========================================================= */
+
+.clue {
+
+    background:
+        linear-gradient(
+            135deg,
+            #111b29,
+            #0c141f
+        );
+
+    border-left:
+        5px solid #dba640;
+
+    padding: 20px;
+
+    margin: 20px 0;
+
+    line-height: 1.7;
+}
+
+/* =========================================================
+   OPCIONES
+========================================================= */
+
+.options {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 14px;
+
+    margin: 25px 0;
+}
+
+.option {
+
+    background: #17263a;
+
+    border:
+        2px solid #3d526d;
+
+    color: white;
+
+    padding: 18px;
+
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition: .2s;
+}
+
+.option:hover {
+
+    border-color: #dca744;
+
+    transform:
+        translateY(-2px);
+}
+
+.option.correct {
+
+    background:
+        rgba(49,130,80,.25);
+
+    border-color:
+        #56d389;
+}
+
+.option.incorrect {
+
+    background:
+        rgba(145,48,48,.25);
+
+    border-color:
+        #e66b6b;
+}
+
+/* =========================================================
+   FEEDBACK
+========================================================= */
+
+.feedback {
+
+    display: none;
+
+    padding: 16px;
+
+    border-radius: 8px;
+
+    margin: 15px 0;
+
+    line-height: 1.6;
+}
+
+.feedback.show {
+    display: block;
+}
+
+.feedback.good {
+
+    background:
+        rgba(50,130,80,.2);
+
+    border:
+        1px solid #56d389;
+}
+
+.feedback.bad {
+
+    background:
+        rgba(145,48,48,.2);
+
+    border:
+        1px solid #e66b6b;
+}
+
+/* =========================================================
+   BOTONES
+========================================================= */
+
+.actions {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    flex-wrap: wrap;
+
+    margin-top: 20px;
+}
+
+.hint-button {
+
+    background: transparent;
+
+    color: #e5bd62;
+
+    border:
+        1px solid #dba640;
+
+    padding: 11px 18px;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+/* =========================================================
+   TEXTAREA
+========================================================= */
+
+textarea {
+
+    width: 100%;
+
+    min-height: 140px;
+
+    resize: vertical;
+
+    background: #0d1623;
+
+    color: white;
+
+    border:
+        2px solid #405570;
+
+    border-radius: 9px;
+
+    padding: 15px;
+
+    outline: none;
+}
+
+textarea:focus {
+
+    border-color:
+        #dba640;
+}
+
+/* =========================================================
+   FINAL
+========================================================= */
+
+#finalScreen {
+
+    min-height: 100vh;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 30px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(207,165,74,.12),
+            transparent 35%
+        ),
+        #070b12;
+}
+
+.final-card {
+
+    width: 100%;
+
+    max-width: 850px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            #17243a,
+            #0a111d
+        );
+
+    border:
+        2px solid #dba640;
+
+    border-radius: 18px;
+
+    padding: 45px 30px;
+
+    box-shadow:
+        0 30px 80px rgba(0,0,0,.7);
+}
+
+.final-icon {
+
+    font-size: 80px;
+
+    margin-bottom: 15px;
+}
+
+.final-card h1 {
+
+    color: #e8bd60;
+
+    font-size:
+        clamp(2.3rem,7vw,4rem);
+
+    margin-bottom: 15px;
+}
+
+.xp {
+
+    color: #e4b453;
+
+    font-size: 2rem;
+
+    font-weight: bold;
+
+    margin: 20px;
+}
+
+.rank {
+
+    background: #0d1624;
+
+    border:
+        1px solid #3e536e;
+
+    border-radius: 12px;
+
+    padding: 22px;
+
+    margin: 25px 0;
+
+    line-height: 1.7;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media(max-width: 750px) {
+
+    .intro-text {
+
+        left: 20px;
+        right: 20px;
+    }
+
+    .road {
+
+        width: 70%;
+        left: 15%;
+    }
+
+    .lamp.left {
+        left: 4%;
+    }
+
+    .lamp.right {
+        right: 4%;
+    }
+
+    .investigation-board {
+
+        width: 80%;
+        height: 30%;
+
+        left: 10%;
+    }
+
+    .desk {
+
+        width: 85%;
+
+        right: 7%;
+    }
+
+    .folder {
+
+        right: 27%;
+    }
+
+    .folder-hint {
+
+        right: 20%;
+    }
+
+    .options {
+
+        grid-template-columns: 1fr;
+    }
+
+    .case-card {
+
+        padding: 25px 18px;
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     ESCENA 1
+     CAMINO OSCURO
+========================================================= -->
+
+<section
+id="introScene"
+class="screen active">
+
+<div class="moon"></div>
+
+<div class="fog"></div>
+
+<div class="road"></div>
+
+<div class="lamp left"></div>
+
+<div class="lamp right"></div>
+
+<div class="door-light"></div>
+
+<div class="door"></div>
+
+
+<div class="intro-text">
+
+<h1>
+🕵️ EL CASO DEL SOFTWARE
+</h1>
+
+<p>
+La ciudad está en silencio...
+pero alguien dejó una misteriosa carpeta
+en una habitación abandonada.
+</p>
+
+</div>
+
+
+<!-- PERSONAJE -->
+
+<div
+id="detective"
+class="detective walking">
+
+<div class="hat"></div>
+
+<div class="head"></div>
+
+<div class="body"></div>
+
+<div class="leg left"></div>
+
+<div class="leg right"></div>
+
+</div>
+
+
+<button
+id="enterButton"
+class="start-investigation"
+onclick="enterRoom()">
+
+🚪 Entrar a la habitación
+
+</button>
+
+</section>
+
+
+
+<!-- =========================================================
+     ESCENA 2
+     HABITACIÓN
+========================================================= -->
+
+<section
+id="roomScene"
+class="screen">
+
+<div class="wall"></div>
+
+<div class="floor"></div>
+
+
+<!-- TABLERO -->
+
+<div class="investigation-board">
+
+<div class="board-note note1">
+💻 SOFTWARE
+</div>
+
+<div class="board-note note2">
+📜 LICENCIAS
+</div>
+
+<div class="board-note note3">
+🔎 CASO #001
+</div>
+
+<div class="string one"></div>
+
+<div class="string two"></div>
+
+</div>
+
+
+<!-- ESCRITORIO -->
+
+<div class="desk"></div>
+
+
+<!-- PERSONAJE -->
+
+<div class="room-detective">
+
+<div class="hat"></div>
+
+<div class="head"></div>
+
+<div class="body"></div>
+
+<div class="leg left"></div>
+
+<div class="leg right"></div>
+
+</div>
+
+
+<!-- CARPETA -->
+
+<div
+id="folder"
+class="folder"
+onclick="openFolder()">
+
+<div class="folder-label">
+
+📁
+
+<br>
+
+<strong>
+EXPEDIENTE
+</strong>
+
+<br>
+
+SOFTWARE
+
+</div>
+
+</div>
+
+
+<div
+class="folder-hint">
+
+⬆ Haz clic en la carpeta
+
+</div>
+
+
+</section>
+
+
+
+<!-- =========================================================
+     JUEGO
+========================================================= -->
+
+<section
+id="caseScreen"
+class="screen">
+
+<div class="game-wrapper">
+
+<div class="game-header">
+
+<div class="logo">
+
+🕵️ UNIDAD DE INVESTIGACIÓN DIGITAL
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+
+📁 Caso
+<span id="caseNumber">1</span>/4
+
+</div>
+
+<div class="stat">
+
+⭐ XP:
+<span id="score">0</span>
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="progress-container">
+
+<div
+id="progress"
+class="progress">
+
+</div>
+
+</div>
+
+
+<div
+id="caseContent">
+
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- =========================================================
+     FINAL
+========================================================= -->
+
+<section
+id="finalScreen"
+class="screen">
+
+<div class="final-card">
+
+<div class="final-icon">
+🕵️‍♀️
+</div>
+
+<h1>
+¡CASO RESUELTO!
+</h1>
+
+<p>
+La investigación sobre software y licencias
+ha terminado.
+</p>
+
+<div class="xp">
+
+⭐
+<span id="finalScore">0</span>
+XP
+
+</div>
+
+<div class="rank">
+
+<h2>
+🏆 DETECTIVE EXPERTO EN SOFTWARE
+</h2>
+
+<br>
+
+<p>
+
+Has descubierto qué es el software,
+qué es una licencia de software,
+los principales tipos y categorías
+relacionadas con las licencias,
+y cómo analizar cuál puede ser adecuada
+según las necesidades de un proyecto.
+
+</p>
+
+<br>
+
+<p>
+
+💻 Software
+&nbsp; • &nbsp;
+📜 Licencias
+&nbsp; • &nbsp;
+🗂️ Tipos
+&nbsp; • &nbsp;
+⚖️ Elección
+
+</p>
+
+</div>
+
+
+<button
+class="main-button"
+onclick="restartGame()">
+
+🔄 Nueva investigación
+
+</button>
+
+</div>
+
+</section>
+
+
+
+<script>
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+let currentCase = 1;
+
+let score = 0;
+
+
+/* =========================================================
+   ENTRAR A LA HABITACIÓN
+========================================================= */
+
+function enterRoom() {
+
+const detective =
+document.getElementById("detective");
+
+detective.classList.remove("walking");
+
+/* El detective se acerca a la puerta */
+
+detective.style.left = "50%";
+
+detective.style.bottom = "50%";
+
+
+setTimeout(function() {
+
+document
+.getElementById("introScene")
+.classList.remove("active");
+
+document
+.getElementById("roomScene")
+.classList.add("active");
+
+}, 4000);
+
+}
+
+
+/* =========================================================
+   ABRIR CARPETA
+========================================================= */
+
+function openFolder() {
+
+const folder =
+document.getElementById("folder");
+
+folder.style.transform =
+"rotate(0deg) scale(1.15)";
+
+folder.style.boxShadow =
+"0 0 50px rgba(230,190,90,.6)";
+
+
+setTimeout(function() {
+
+document
+.getElementById("roomScene")
+.classList.remove("active");
+
+document
+.getElementById("caseScreen")
+.classList.add("active");
+
+startGame();
+
+}, 1000);
+
+}
+
+
+/* =========================================================
+   CASOS
+========================================================= */
+
+const cases = {
+
+1: {
+
+title:
+"El misterio del Software",
+
+description:
+"Los investigadores encontraron varios programas funcionando " +
+"en diferentes dispositivos. Debes descubrir qué tienen en común.",
+
+content: `
+
+<div class="clue">
+
+🔎 <strong>EVIDENCIA ENCONTRADA</strong>
+
+<br><br>
+
+La computadora contiene:
+
+<br><br>
+
+🎮 Un videojuego
+<br>
+🌐 Un navegador
+<br>
+🎵 Un reproductor de música
+<br>
+📝 Un procesador de texto
+
+<br><br>
+
+Todos permiten que el dispositivo
+realice diferentes tareas.
+
+</div>
+
+
+<h3>
+🕵️ PREGUNTA DEL DETECTIVE
+</h3>
+
+<br>
+
+<p>
+¿Qué es un software?
+</p>
+
+
+<div class="options">
+
+<button
+class="option"
+onclick="answer(this,1,false)">
+
+⌨️ Son las partes físicas
+del computador
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,1,true)">
+
+💻 Es el conjunto de programas,
+instrucciones y elementos lógicos
+que permiten realizar tareas
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,1,false)">
+
+🔌 Son solamente los cables
+y conexiones
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,1,false)">
+
+⚡ Es solamente la electricidad
+del dispositivo
+
+</button>
+
+</div>
+
+
+<div
+id="feedback1"
+class="feedback">
+</div>
+
+
+<div class="actions">
+
+<button
+class="hint-button"
+onclick="hint(1)">
+
+💡 Pista
+
+</button>
+
+
+<button
+id="next1"
+class="main-button"
+style="display:none"
+onclick="nextCase()">
+
+Abrir siguiente expediente →
+
+</button>
+
+</div>
+
+`
+
+},
+
+
+2: {
+
+title:
+"La licencia misteriosa",
+
+description:
+"Un documento encontrado dentro de la carpeta establece " +
+"las condiciones para utilizar un determinado software.",
+
+content: `
+
+<div class="clue">
+
+📜 <strong>DOCUMENTO CONFIDENCIAL</strong>
+
+<br><br>
+
+El documento habla de:
+
+<br><br>
+
+✔ Derechos del usuario
+<br>
+✔ Permisos de utilización
+<br>
+✔ Restricciones
+<br>
+✔ Condiciones de uso
+
+<br><br>
+
+La evidencia indica que el documento
+está directamente relacionado
+con el software.
+
+</div>
+
+
+<h3>
+🕵️ PREGUNTA DEL DETECTIVE
+</h3>
+
+<br>
+
+<p>
+¿Qué es una licencia de software?
+</p>
+
+
+<div class="options">
+
+<button
+class="option"
+onclick="answer(this,2,false)">
+
+🖥️ Una parte física
+del computador
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,2,true)">
+
+📜 Un acuerdo que establece
+las condiciones, derechos
+y restricciones para utilizar
+un software
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,2,false)">
+
+🔐 Una contraseña
+del programa
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,2,false)">
+
+🌐 Una conexión a Internet
+
+</button>
+
+</div>
+
+
+<div
+id="feedback2"
+class="feedback">
+</div>
+
+
+<div class="actions">
+
+<button
+class="hint-button"
+onclick="hint(2)">
+
+💡 Pista
+
+</button>
+
+
+<button
+id="next2"
+class="main-button"
+style="display:none"
+onclick="nextCase()">
+
+Abrir siguiente expediente →
+
+</button>
+
+</div>
+
+`
+
+},
+
+
+3: {
+
+title:
+"El archivo de las licencias",
+
+description:
+"El expediente contiene información sobre diferentes " +
+"formas de licenciamiento y sus condiciones.",
+
+content: `
+
+<div class="clue">
+
+🗂️ <strong>ARCHIVO CONFIDENCIAL</strong>
+
+<br><br>
+
+Los documentos mencionan:
+
+<br><br>
+
+📁 Licencia propietaria
+<br>
+📁 Software libre
+<br>
+📁 Código abierto
+<br>
+📁 Dominio público
+
+<br><br>
+
+Cada modelo puede tener diferentes
+condiciones y características.
+
+</div>
+
+
+<div class="options">
+
+<button
+class="option"
+onclick="answer(this,3,true)">
+
+📂 Licencia propietaria
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,3,false)">
+
+🖥️ Monitor
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,3,false)">
+
+⌨️ Teclado
+
+</button>
+
+
+<button
+class="option"
+onclick="answer(this,3,false)">
+
+🔌 Cable
+
+</button>
+
+</div>
+
+
+<div
+id="feedback3"
+class="feedback">
+</div>
+
+
+<div class="actions">
+
+<button
+class="hint-button"
+onclick="hint(3)">
+
+💡 Pista
+
+</button>
+
+
+<button
+id="next3"
+class="main-button"
+style="display:none"
+onclick="nextCase()">
+
+Abrir expediente final →
+
+</button>
+
+</div>
+
+`
+
+},
+
+
+4: {
+
+title:
+"El caso de la licencia adecuada",
+
+description:
+"Un equipo de desarrollo necesita elegir una licencia " +
+"para un proyecto colaborativo.",
+
+content: `
+
+<div class="clue">
+
+⚖️ <strong>EXPEDIENTE FINAL</strong>
+
+<br><br>
+
+El equipo necesita:
+
+<br><br>
+
+🔓 Acceso al código fuente.
+<br>
+👥 Colaboración.
+<br>
+🔧 Posibilidad de modificar el software
+según las condiciones de la licencia.
+<br>
+📖 Claridad sobre los permisos.
+
+</div>
+
+
+<h3>
+🕵️ DECISIÓN DEL DETECTIVE
+</h3>
+
+<br>
+
+<p>
+¿Cuál opción puede ser adecuada
+para este escenario?
+</p>
+
+
+<div class="options">
+
+<button
+class="option"
+onclick="answerFinal(this,false)">
+
+🔒 Una licencia que prohíba
+cualquier modificación
+
+</button>
+
+
+<button
+class="option"
+onclick="answerFinal(this,true)">
+
+🔓 Una licencia de código abierto,
+respetando sus condiciones específicas
+
+</button>
+
+
+<button
+class="option"
+onclick="answerFinal(this,false)">
+
+🖥️ Una licencia de hardware
+
+</button>
+
+
+<button
+class="option"
+onclick="answerFinal(this,false)">
+
+❌ No utilizar ninguna licencia
+
+</button>
+
+</div>
+
+
+<div
+id="feedback4"
+class="feedback">
+</div>
+
+
+<br>
+
+
+<h3>
+📋 INFORME DEL DETECTIVE
+</h3>
+
+<p style="color:#aeb8c8;margin:12px 0">
+
+Explica por qué consideras adecuada
+la opción seleccionada.
+
+</p>
+
+
+<textarea
+id="reason"
+placeholder="Escribe aquí tu explicación...">
+</textarea>
+
+
+<div class="actions">
+
+<button
+class="hint-button"
+onclick="hint(4)">
+
+💡 Pista
+
+</button>
+
+
+<button
+class="main-button"
+onclick="finishGame()">
+
+🔎 Cerrar investigación
+
+</button>
+
+</div>
+
+`
+
+}
+
+};
+
+
+/* =========================================================
+   INICIAR JUEGO
+========================================================= */
+
+function startGame() {
+
+currentCase = 1;
+
+score = 0;
+
+updateHeader();
+
+loadCase();
+
+}
+
+
+/* =========================================================
+   CARGAR CASO
+========================================================= */
+
+function loadCase() {
+
+const data =
+cases[currentCase];
+
+document
+.getElementById("caseNumber")
+.textContent =
+currentCase;
+
+document
+.getElementById("caseContent")
+.innerHTML = `
+
+<div class="case-card">
+
+<div class="case-number">
+
+📁 EXPEDIENTE #00${currentCase}
+
+</div>
+
+<h2>
+${data.title}
+</h2>
+
+<p class="case-description">
+${data.description}
+</p>
+
+${data.content}
+
+</div>
+
+`;
+
+updateProgress();
+
+window.scrollTo({
+top: 0,
+behavior: "smooth"
+});
+
+}
+
+
+/* =========================================================
+   RESPUESTAS
+========================================================= */
+
+function answer(button, caseNumber, correct) {
+
+const feedback =
+document.getElementById(
+"feedback" + caseNumber
+);
+
+if(correct) {
+
+button.classList.add("correct");
+
+feedback.className =
+"feedback show good";
+
+if(caseNumber === 1) {
+
+feedback.innerHTML =
+
+"🎉 <strong>¡Pista confirmada!</strong><br><br>" +
+
+"El software está formado por programas, " +
+"instrucciones y elementos lógicos que permiten " +
+"que un dispositivo realice diferentes tareas.";
+
+}
+
+if(caseNumber === 2) {
+
+feedback.innerHTML =
+
+"🎉 <strong>¡Documento identificado!</strong><br><br>" +
+
+"Una licencia de software establece condiciones, " +
+"derechos y restricciones relacionadas con " +
+"el uso del software.";
+
+}
+
+if(caseNumber === 3) {
+
+feedback.innerHTML =
+
+"🎉 <strong>¡Evidencia encontrada!</strong><br><br>" +
+
+"La licencia propietaria es una categoría " +
+"de licencia de software en la que el titular " +
+"conserva los derechos y establece las condiciones " +
+"de utilización.";
+
+}
+
+score += 100;
+
+document
+.getElementById("next" + caseNumber)
+.style.display = "block";
+
+}
+
+else {
+
+button.classList.add("incorrect");
+
+feedback.className =
+"feedback show bad";
+
+feedback.innerHTML =
+
+"❌ <strong>Pista incorrecta.</strong><br><br>" +
+
+"Revisa nuevamente las evidencias " +
+"del expediente.";
+
+}
+
+updateHeader();
+
+}
+
+
+/* =========================================================
+   CASO FINAL
+========================================================= */
+
+function answerFinal(button, correct) {
+
+const feedback =
+document.getElementById("feedback4");
+
+if(correct) {
+
+button.classList.add("correct");
+
+feedback.className =
+"feedback show good";
+
+feedback.innerHTML =
+
+"🎉 <strong>¡Decisión correcta!</strong><br><br>" +
+
+"Para este escenario, una licencia de código abierto " +
+"puede ser adecuada porque puede permitir acceso al " +
+"código fuente y colaboración, siempre respetando " +
+"las condiciones de la licencia.";
+
+score += 100;
+
+}
+
+else {
+
+button.classList.add("incorrect");
+
+feedback.className =
+"feedback show bad";
+
+feedback.innerHTML =
+
+"❌ <strong>La evidencia no coincide.</strong><br><br>" +
+
+"El proyecto busca acceso al código fuente " +
+"y colaboración. Analiza nuevamente las opciones.";
+
+}
+
+updateHeader();
+
+}
+
+
+/* =========================================================
+   SIGUIENTE CASO
+========================================================= */
+
+function nextCase() {
+
+if(currentCase < 4) {
+
+currentCase++;
+
+loadCase();
+
+}
+
+}
+
+
+/* =========================================================
+   PISTAS
+========================================================= */
+
+function hint(number) {
+
+const hints = {
+
+1:
+"🔎 Piensa en los programas que utilizas. " +
+"No puedes tocar el software como tocas el teclado.",
+
+2:
+"📜 La licencia establece qué puede hacer " +
+"el usuario con el software y bajo qué condiciones.",
+
+3:
+"🗂️ Busca la opción que realmente sea una " +
+"licencia o categoría de licenciamiento de software.",
+
+4:
+"⚖️ El proyecto necesita acceso al código y colaboración. " +
+"Una licencia de código abierto puede ser adecuada " +
+"para esas necesidades, dependiendo de sus condiciones."
+
+};
+
+alert(hints[number]);
+
+}
+
+
+/* =========================================================
+   PROGRESO
+========================================================= */
+
+function updateProgress() {
+
+document
+.getElementById("progress")
+.style.width =
+(currentCase * 25) + "%";
+
+}
+
+
+/* =========================================================
+   ACTUALIZAR PUNTUACIÓN
+========================================================= */
+
+function updateHeader() {
+
+document
+.getElementById("score")
+.textContent =
+score;
+
+}
+
+
+/* =========================================================
+   TERMINAR JUEGO
+========================================================= */
+
+function finishGame() {
+
+const reason =
+document
+.getElementById("reason")
+.value
+.trim();
+
+const feedback =
+document
+.getElementById("feedback4");
+
+if(reason.length < 20) {
+
+feedback.className =
+"feedback show bad";
+
+feedback.innerHTML =
+
+"✍️ <strong>El informe está incompleto.</strong><br><br>" +
+
+"Como detective debes explicar un poco más " +
+"por qué elegiste esa opción.";
+
+return;
+
+}
+
+score += 150;
+
+document
+.getElementById("finalScore")
+.textContent =
+score;
+
+document
+.getElementById("caseScreen")
+.classList.remove("active");
+
+document
+.getElementById("finalScreen")
+.classList.add("active");
+
+}
+
+
+/* =========================================================
+   REINICIAR
+========================================================= */
+
+function restartGame() {
+
+currentCase = 1;
+
+score = 0;
+
+document
+.getElementById("finalScreen")
+.classList.remove("active");
+
+document
+.getElementById("introScene")
+.classList.add("active");
+
+/* Reiniciar posición del detective */
+
+const detective =
+document.getElementById("detective");
+
+detective.style.left = "50%";
+
+detective.style.bottom = "18%";
+
+detective.classList.add("walking");
+
+updateHeader();
+
+}
+
+</script>
+
+</body>
+</html>
